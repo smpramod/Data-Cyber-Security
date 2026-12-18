@@ -29,9 +29,20 @@ DB_CONFIG = {
 def get_db_connection():
     """
     Create and return a new MySQL connection using DB_CONFIG.
-    Callers should close the cursor and connection in a try/finally block.
+    Logs connection details (without exposing the raw password) to the console
+    so any credential or database issues are immediately visible.
     """
-    return mysql.connector.connect(**DB_CONFIG)
+    pw = DB_CONFIG["password"]
+    try:
+        return mysql.connector.connect(**DB_CONFIG)
+    except Error as exc:
+        print(
+            f"[DB ERROR] Failed to connect to MySQL "
+            f"(host={DB_CONFIG['host']}, port={DB_CONFIG['port']}, "
+            f"user={DB_CONFIG['user']}, database={DB_CONFIG['database']}, "
+            f"password_set={bool(pw)}, password_len={len(pw)}): {exc}"
+        )
+        raise
 
 
 def ensure_default_admin() -> None:
