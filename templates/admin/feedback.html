@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}User Feedback | Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i data-lucide="message-circle-heart" style="color:var(--accent);"></i> User Feedback</h1>
+    <p class="page-subtitle">Feedback and ratings submitted by registered users.</p>
+  </div>
+</div>
+
+{% if feedback_list %}
+  <div class="card-grid">
+    {% for item in feedback_list %}
+      <article class="message-card">
+        <div class="message-header">
+          <div class="message-subject">{{ item.user_name }} ({{ item.user_email }})</div>
+          <span class="badge badge-neutral">Rating: {{ item.rating }} / 5</span>
+        </div>
+        <div class="message-meta">
+          <span><strong>Submitted:</strong> {{ item.created_at }}</span>
+        </div>
+        <div class="message-body">{{ item.comments }}</div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card empty-state">No feedback has been submitted yet.</div>
+{% endif %}
+{% endblock %}
+

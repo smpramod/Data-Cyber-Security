@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Compose Message | CyberSec Monitor{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i data-lucide="send" style="color:var(--accent);"></i> Compose Message</h1>
+    <p class="page-subtitle">Messages are automatically analyzed by the Naive Bayes classifier upon sending.</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:720px;">
+  <form method="POST" action="{{ url_for('user_compose') }}">
+    <div class="form-group">
+      <label class="form-label" for="to_email">Recipient Email</label>
+      <input class="form-control" type="email" id="to_email" name="to_email" placeholder="recipient@example.com" required />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="subject">Subject</label>
+      <input class="form-control" type="text" id="subject" name="subject" placeholder="Brief subject line" required />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="chat">Message Content</label>
+      <textarea class="form-control" id="chat" name="chat" placeholder="Type your message here..." required></textarea>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;">
+      <button type="submit" class="btn btn-primary">
+        <i data-lucide="shield-check"></i>
+        <span>Classify &amp; Send</span>
+      </button>
+      <a href="{{ url_for('user_inbox') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+

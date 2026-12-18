@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}CyberSec Monitor{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  {% if session.get('user_id') or session.get('admin_id') %}
+    <!-- Mobile Top Bar -->
+    <header class="mobile-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <i data-lucide="shield-alert" style="color:var(--accent);"></i>
+        <strong>CyberSec Monitor</strong>
+      </div>
+      <button type="button" class="menu-toggle" id="sidebarToggle" aria-label="Toggle Menu">
+        <i data-lucide="menu"></i>
+        <span>Menu</span>
+      </button>
+    </header>
+
+    <div class="app-shell">
+      <!-- Left Sidebar Navigation -->
+      <aside class="sidebar" id="sidebar">
+        <div>
+          <div class="brand">
+            <div class="brand-icon">
+              <i data-lucide="shield-check"></i>
+            </div>
+            <div>
+              <div class="brand-title">CyberSec Monitor</div>
+              <div class="brand-sub">Naive Bayes Threat Filter</div>
+            </div>
+          </div>
+
+          {% if session.get('admin_id') and request.path.startswith('/admin') %}
+            <div class="nav-section-label">Admin Moderation</div>
+            <ul class="nav-list">
+              <li>
+                <a class="nav-link {% if request.path == '/admin/messages' %}active{% endif %}" href="{{ url_for('admin_messages') }}">
+                  <i data-lucide="messages-square"></i>
+                  <span>All Messages</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-link {% if request.path == '/admin/charts' %}active{% endif %}" href="{{ url_for('admin_charts') }}">
+                  <i data-lucide="bar-chart-3"></i>
+                  <span>Threat Charts</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-link {% if request.path == '/admin/users' %}active{% endif %}" href="{{ url_for('admin_users') }}">
+                  <i data-lucide="users"></i>
+                  <span>Registered Users</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-link {% if request.path == '/admin/feedback' %}active{% endif %}" href="{{ url_for('admin_feedback') }}">
+                  <i data-lucide="message-circle-heart"></i>
+                  <span>User Feedback</span>
+                </a>
+              </li>
+            </ul>
+          {% else %}
+            <div class="nav-section-label">User Workspace</div>
+            <ul class="nav-list">
+              <li>
+                <a class="nav-link {% if request.path == '/user/compose' %}active{% endif %}" href="{{ url_for('user_compose') }}">
+                  <i data-lucide="send"></i>
+                  <span>Compose</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-link {% if request.path == '/user/inbox' %}active{% endif %}" href="{{ url_for('user_inbox') }}">
+                  <i data-lucide="inbox"></i>
+                  <span>Inbox</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-link {% if request.path == '/user/sent' %}active{% endif %}" href="{{ url_for('user_sent') }}">
+                  <i data-lucide="mail-check"></i>
+                  <span>Sent</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-link {% if request.path == '/user/update_details' %}active{% endif %}" href="{{ url_for('user_update_details') }}">
+                  <i data-lucide="user-cog"></i>
+                  <span>Update Details</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-link {% if request.path == '/user/feedback' %}active{% endif %}" href="{{ url_for('user_feedback') }}">
+                  <i data-lucide="message-square-plus"></i>
+                  <span>Feedback</span>
+                </a>
+              </li>
+            </ul>
+          {% endif %}
+        </div>
+
+        <div class="sidebar-footer">
+          {% if session.get('admin_id') and request.path.startswith('/admin') %}
+            <div class="user-pill">
+              <div class="user-avatar">A</div>
+              <div class="user-meta">
+                <div class="user-name">{{ session.get('admin_username') }}</div>
+                <div class="user-role">Administrator</div>
+              </div>
+            </div>
+            <a class="nav-link" href="{{ url_for('admin_logout') }}" style="color:var(--danger);">
+              <i data-lucide="log-out"></i>
+              <span>Admin Sign Out</span>
+            </a>
+          {% else %}
+            <div class="user-pill">
+              <div class="user-avatar">{{ (session.get('user_name', 'U')[0])|upper }}</div>
+              <div class="user-meta">
+                <div class="user-name">{{ session.get('user_name') }}</div>
+                <div class="user-role">{{ session.get('user_email') }}</div>
+              </div>
+            </div>
+            <a class="nav-link" href="{{ url_for('logout') }}" style="color:var(--danger);">
+              <i data-lucide="log-out"></i>
+              <span>Sign Out</span>
+            </a>
+          {% endif %}
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-stack">
+              {% for category, msg in messages %}
+                <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                  <i data-lucide="{{ 'alert-triangle' if category == 'error' else 'check-circle-2' }}"></i>
+                  <span>{{ msg }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  {% else %}
+    <!-- Unauthenticated Auth Layout -->
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-stack">
+              {% for category, msg in messages %}
+                <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                  <i data-lucide="{{ 'alert-triangle' if category == 'error' else 'check-circle-2' }}"></i>
+                  <span>{{ msg }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block auth_content %}{% endblock %}
+      </div>
+    </div>
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script>
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
+

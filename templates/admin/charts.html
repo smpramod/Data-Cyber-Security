@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Threat Charts | Admin{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i data-lucide="bar-chart-3" style="color:var(--accent);"></i> Threat Category Analytics</h1>
+    <p class="page-subtitle">Live message distribution grouped by Naive Bayes category from MySQL.</p>
+  </div>
+  <button type="button" id="refreshChartsBtn" class="btn btn-secondary">
+    <i data-lucide="refresh-cw"></i>
+    <span>Refresh Live Data</span>
+  </button>
+</div>
+
+<div class="charts-grid">
+  <div class="chart-card">
+    <h3><i data-lucide="bar-chart-horizontal" style="color:var(--accent);"></i> Bar Chart (Horizontal)</h3>
+    <div class="chart-wrapper">
+      <canvas id="barChart"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3><i data-lucide="pie-chart" style="color:var(--accent);"></i> Pie Chart</h3>
+    <div class="chart-wrapper">
+      <canvas id="pieChart"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3><i data-lucide="bar-chart-2" style="color:var(--accent);"></i> Column Chart (Vertical)</h3>
+    <div class="chart-wrapper">
+      <canvas id="columnChart"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const initialLabels = {{ labels | tojson }};
+  const initialValues = {{ values | tojson }};
+
+  const categoryColors = [
+    "#fb923c", // Trafficking (orange)
+    "#a78bfa", // War (purple)
+    "#f87171", // Threat (red)
+    "#f59e0b", // Crime (orange/amber)
+    "#ef4444", // Violence (red)
+    "#94a3b8"  // Other (gray)
+  ];
+
+  const commonTextColor = "#e2e8f0";
+  const commonGridColor = "rgba(148, 163, 184, 0.14)";
+
+  const barCtx = document.getElementById("barChart").getContext("2d");
+  const pieCtx = document.getElementById("pieChart").getContext("2d");
+  const colCtx = document.getElementById("columnChart").getContext("2d");
+
+  const barChart = new Chart(barCtx, {
+    type: "bar",
+    data: {
+      labels: initialLabels,
+      datasets: [{
+        label: "Messages",
+        data: initialValues,
+        backgroundColor: categoryColors,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true, ticks: { color: commonTextColor, precision: 0 }, grid: { color: commonGridColor } },
+        y: { ticks: { color: commonTextColor }, grid: { display: false } }
+      }
+    }
+  });
+
+  const pieChart = new Chart(pieCtx, {
+    type: "pie",
+    data: {
+      labels: initialLabels,
+      datasets: [{
+        data: initialValues,
+        backgroundColor: categoryColors,
+        borderColor: "#1e293b",
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: "bottom",
+          labels: { color: commonTextColor, padding: 14 }
+        }
+      }
+    }
+  });
+
+  const columnChart = new Chart(colCtx, {
+    type: "bar",
+    data: {
+      labels: initialLabels,
+      datasets: [{
+        label: "Messages",
+        data: initialValues,
+        backgroundColor: categoryColors,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: commonTextColor }, grid: { display: false } },
+        y: { beginAtZero: true, ticks: { color: commonTextColor, precision: 0 }, grid: { color: commonGridColor } }
+      }
+    }
+  });
+
+  // Live refresh via JSON API
+  document.getElementById("refreshChartsBtn").addEventListener("click", async () => {
+    try {
+      const res = await fetch("{{ url_for('api_admin_category_stats') }}");
+      if (!res.ok) return;
+      const payload = await res.json();
+      [barChart, pieChart, columnChart].forEach((chart) => {
+        chart.data.labels = payload.labels;
+        chart.data.datasets[0].data = payload.counts;
+        chart.update();
+      });
+    } catch (err) {
+      console.error("Failed to refresh charts:", err);
+    }
+  });
+</script>
+{% endblock %}
+

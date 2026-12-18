@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}All Messages | Admin{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i data-lucide="messages-square" style="color:var(--accent);"></i> All User Messages</h1>
+    <p class="page-subtitle">Global message moderation table with automated Naive Bayes category labels.</p>
+  </div>
+  <a href="{{ url_for('admin_charts') }}" class="btn btn-secondary">
+    <i data-lucide="bar-chart-3"></i>
+    <span>View Charts</span>
+  </a>
+</div>
+
+<div class="card">
+  {% if messages %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Sender</th>
+            <th>To</th>
+            <th>Subject</th>
+            <th>Chat</th>
+            <th>Category</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for msg in messages %}
+            <tr>
+              <td>{{ msg.sender }}</td>
+              <td>{{ msg.receiver }}</td>
+              <td><strong>{{ msg.subject }}</strong></td>
+              <td style="max-width:340px;">{{ msg.chat }}</td>
+              <td>
+                <span class="badge {{ badge_class(msg.category) }}">{{ msg.category }}</span>
+              </td>
+              <td>
+                <form method="POST" action="{{ url_for('admin_delete_message', msg_id=msg.id) }}" onsubmit="return confirm('Delete this message?');">
+                  <button type="submit" class="btn btn-danger">
+                    <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+                    <span>Delete</span>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">No messages have been exchanged yet.</div>
+  {% endif %}
+</div>
+{% endblock %}
+

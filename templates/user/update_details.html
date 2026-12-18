@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Update Details | CyberSec Monitor{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title"><i data-lucide="user-cog" style="color:var(--accent);"></i> Update Account Details</h1>
+    <p class="page-subtitle">Update your display name or change your account password.</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:560px;">
+  <form method="POST" action="{{ url_for('user_update_details') }}">
+    <div class="form-group">
+      <label class="form-label" for="email_readonly">Email Address (Read-only)</label>
+      <input class="form-control" type="email" id="email_readonly" value="{{ session.get('user_email') }}" disabled />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="name">Full Name</label>
+      <input class="form-control" type="text" id="name" name="name" value="{{ session.get('user_name') }}" required />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="new_password">New Password (leave blank to keep current)</label>
+      <input class="form-control" type="password" id="new_password" name="new_password" placeholder="Optional new password" />
+    </div>
+    <button type="submit" class="btn btn-primary">
+      <i data-lucide="save"></i>
+      <span>Save Changes</span>
+    </button>
+  </form>
+</div>
+{% endblock %}
+

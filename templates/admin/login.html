@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Admin Login | CyberSec Monitor{% endblock %}
+
+{% block auth_content %}
+<div class="auth-header">
+  <div class="auth-logo" style="background:var(--danger-dim);color:var(--danger);">
+    <i data-lucide="shield-check"></i>
+  </div>
+  <h1 style="font-size:1.3rem;font-weight:700;">Admin Moderation Portal</h1>
+  <p style="font-size:0.86rem;color:var(--text-muted);margin-top:4px;">
+    Restricted access for message moderation and threat analytics
+  </p>
+</div>
+
+<form method="POST" action="{{ url_for('admin_login') }}">
+  <div class="form-group">
+    <label class="form-label" for="username">Admin Username</label>
+    <input class="form-control" type="text" id="username" name="username" placeholder="admin" required />
+  </div>
+  <div class="form-group">
+    <label class="form-label" for="password">Admin Password</label>
+    <input class="form-control" type="password" id="password" name="password" placeholder="Enter admin password" required />
+  </div>
+  <button type="submit" class="btn btn-primary" style="width:100%;">
+    <i data-lucide="lock"></i>
+    <span>Sign In as Admin</span>
+  </button>
+</form>
+
+<div class="auth-links">
+  <a href="{{ url_for('login') }}">&larr; User Sign In</a>
+  <span style="color:var(--text-muted);">Default: admin / admin123</span>
+</div>
+{% endblock %}
+
